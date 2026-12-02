@@ -1,0 +1,52 @@
+{
+  "_leia": "Lista de fontes que o Motor lê. Gerada a partir de fontes.md. tendencia: neutro | cientifica | centro-esquerda | centro-direita | oficial | comunicado. peso: 1 a 3 (quanto a fonte vale na nota). ativa=false desliga a fonte.",
+  "fontes": [
+    { "id": "bbc", "nome": "BBC", "pais": "GB", "idioma": "en", "tendencia": "neutro", "peso": 3, "ativa": true,
+      "feeds": [
+        { "url": "https://feeds.bbci.co.uk/news/technology/rss.xml", "tema": "tecnologia" },
+        { "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", "tema": "ciencia" },
+        { "url": "https://feeds.bbci.co.uk/news/business/rss.xml", "tema": "economia" },
+        { "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "tema": "economia" }
+      ] },
+    { "id": "bbc-brasil", "nome": "BBC News Brasil", "pais": "GB", "idioma": "pt", "tendencia": "neutro", "peso": 3, "ativa": true,
+      "feeds": [ { "url": "https://feeds.bbci.co.uk/portuguese/rss.xml", "tema": null } ] },
+    { "id": "guardian", "nome": "The Guardian", "pais": "GB", "idioma": "en", "tendencia": "centro-esquerda", "peso": 2, "ativa": true,
+      "api": "guardian",
+      "secoes": [
+        { "secao": "technology", "tema": "tecnologia" },
+        { "secao": "science", "tema": "ciencia" },
+        { "secao": "business", "tema": "economia" }
+      ] },
+    { "id": "mit-tr", "nome": "MIT Technology Review", "pais": "US", "idioma": "en", "tendencia": "cientifica", "peso": 3, "ativa": true,
+      "feeds": [ { "url": "https://www.technologyreview.com/feed/", "tema": "tecnologia" } ] },
+    { "id": "nature", "nome": "Nature", "pais": "GB", "idioma": "en", "tendencia": "cientifica", "peso": 3, "ativa": true, "estudo": "revisado",
+      "feeds": [ { "url": "https://www.nature.com/nature.rss", "tema": "estudos" } ] },
+    { "id": "nasa", "nome": "NASA", "pais": "US", "idioma": "en", "tendencia": "cientifica", "peso": 3, "ativa": true,
+      "feeds": [ { "url": "https://www.nasa.gov/news-release/feed/", "tema": "ciencia" } ] },
+    { "id": "agencia-brasil", "nome": "Agência Brasil", "pais": "BR", "idioma": "pt", "tendencia": "oficial", "peso": 2, "ativa": true,
+      "feeds": [
+        { "url": "https://agenciabrasil.ebc.com.br/rss/economia/feed.xml", "tema": "economia" },
+        { "url": "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml", "tema": null }
+      ] },
+    { "id": "fapesp", "nome": "Agência FAPESP", "pais": "BR", "idioma": "pt", "tendencia": "cientifica", "peso": 3, "ativa": true,
+      "feeds": [ { "url": "https://agencia.fapesp.br/rss/", "tema": "estudos" } ] },
+    { "id": "ars", "nome": "Ars Technica", "pais": "US", "idioma": "en", "tendencia": "neutro", "peso": 3, "ativa": true,
+      "feeds": [ { "url": "https://feeds.arstechnica.com/arstechnica/index", "tema": "tecnologia" } ] },
+    { "id": "sciencedaily", "nome": "ScienceDaily", "pais": "US", "idioma": "en", "tendencia": "comunicado", "peso": 2, "ativa": true,
+      "feeds": [ { "url": "https://www.sciencedaily.com/rss/all.xml", "tema": "estudos" } ] },
+    { "id": "phys", "nome": "Phys.org", "pais": "GB", "idioma": "en", "tendencia": "comunicado", "peso": 2, "ativa": true,
+      "feeds": [ { "url": "https://phys.org/rss-feed/", "tema": "ciencia" } ] },
+    { "id": "usp", "nome": "Jornal da USP", "pais": "BR", "idioma": "pt", "tendencia": "cientifica", "peso": 2, "ativa": true,
+      "feeds": [ { "url": "https://jornal.usp.br/feed/", "tema": "ciencia" } ] },
+    { "id": "tecnoblog", "nome": "Tecnoblog", "pais": "BR", "idioma": "pt", "tendencia": "neutro", "peso": 2, "ativa": true,
+      "feeds": [ { "url": "https://tecnoblog.net/feed/", "tema": "tecnologia" } ] },
+    { "id": "olhar-digital", "nome": "Olhar Digital", "pais": "BR", "idioma": "pt", "tendencia": "neutro", "peso": 1, "ativa": true,
+      "feeds": [ { "url": "https://olhardigital.com.br/feed/", "tema": "tecnologia" } ] },
+    { "id": "dw", "nome": "DW Brasil", "pais": "DE", "idioma": "pt", "tendencia": "centro-esquerda", "peso": 2, "ativa": true,
+      "feeds": [ { "url": "https://rss.dw.com/xml/rss-br-all", "tema": null } ] },
+    { "id": "new-scientist", "nome": "New Scientist", "pais": "GB", "idioma": "en", "tendencia": "cientifica", "peso": 3, "ativa": true,
+      "feeds": [ { "url": "https://www.newscientist.com/feed/home/", "tema": "ciencia" } ] },
+    { "id": "eurekalert", "nome": "EurekAlert!", "pais": "US", "idioma": "en", "tendencia": "comunicado", "peso": 2, "ativa": false,
+      "_obs": "Desligada em 02/12/2026: o site tirou os links de notícias (RSS).", "feeds": [] }
+  ]
+}

@@ -1,0 +1,85 @@
+# Robô do Jornal: roda sozinho no computador grátis do GitHub.
+# De hora em hora: busca as notícias, traduz, guarda a edição e publica o site.
+# Também publica o site quando o Vitor manda mudanças (atualizar-app.bat).
+name: Jornal
+
+on:
+  schedule:
+    - cron: "7 * * * *"   # todo minuto 7 de cada hora (o GitHub às vezes atrasa alguns minutos)
+  push:
+    branches: [main]
+  workflow_dispatch:       # botão "Run workflow" pra rodar na hora
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: jornal
+  cancel-in-progress: false
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Preparar o tradutor
+        run: pip install -q ctranslate2 sentencepiece
+
+      - name: Guardar o modelo de tradução entre rodadas
+        uses: actions/cache@v4
+        with:
+          path: ferramentas/modelos/argos-en-pb
+          key: argos-en-pb-1.9
+
+      - name: Baixar o modelo de tradução (só na primeira vez)
+        run: |
+          if [ ! -d ferramentas/modelos/argos-en-pb/translate-en_pb-1_9 ]; then
+            mkdir -p ferramentas/modelos/argos-en-pb
+            curl -sSfL -o /tmp/en_pb.zip https://argos-net.com/v1/translate-en_pb-1_9.argosmodel
+            unzip -q /tmp/en_pb.zip -d ferramentas/modelos/argos-en-pb
+          fi
+
+      - name: Buscar e traduzir as notícias
+        if: github.event_name != 'push'
+        working-directory: motor
+        env:
+          PYTHON: python
+          GUARDIAN_KEY: ${{ secrets.GUARDIAN_KEY }}
+        run: |
+          npm ci --no-fund --no-audit
+          node coletar.js
+
+      - name: Guardar a edição no projeto
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "robo-do-jornal"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/dados motor/cache
+          if git diff --cached --quiet; then echo "nada novo"; exit 0; fi
+          git commit -q -m "Edição $(TZ=America/Sao_Paulo date +'%d/%m %Hh')"
+          git pull -q --rebase -X theirs origin main || true
+          git push -q
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+
+      - id: publicar
+        uses: actions/deploy-pages@v4

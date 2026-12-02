@@ -1,0 +1,10 @@
+{
+  "_leia": "Nossa base de correções. Depois que o motor traduz, cada palavra/frase da esquerda vira a da direita. Pra corrigir uma tradução ruim, é só acrescentar uma linha aqui. Não diferencia maiúscula de minúscula.",
+  "trocar": {
+    "inteligência artificial generativa": "IA generativa",
+    "aprendizado de máquina": "aprendizado de máquina",
+    "telefone inteligente": "smartphone",
+    "telefones inteligentes": "smartphones",
+    "ônibus espacial": "ônibus espacial"
+  }
+}

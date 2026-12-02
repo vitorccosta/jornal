@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jornal</title>
+  <meta name="description" content="Notícias de tecnologia, ciência, estudos, economia e curiosidades, com a tendência de cada fonte.">
+  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+  <!-- iPhone: abre em tela cheia quando adicionado à Tela de Início -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Jornal">
+  <link rel="apple-touch-icon" href="icones/icone-180.png">
+  <link rel="icon" href="icones/icone-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-linha">
+      <button class="botao-icone" id="btn-edicoes" aria-label="Edições anteriores">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+      </button>
+      <div class="titulo-jornal">
+        <h1>Jornal</h1>
+        <p id="data-edicao">&nbsp;</p>
+      </div>
+      <div class="topo-direita">
+        <button class="botao-lingua" id="btn-lingua" aria-label="Language: English">EN</button>
+        <button class="botao-icone" id="btn-selos" aria-label="O que são os selos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="abas" id="abas" aria-label="Seções"></nav>
+  </header>
+
+  <div class="aviso" id="aviso" hidden></div>
+  <main id="conteudo" aria-live="polite">
+    <p class="carregando">Carregando o jornal…</p>
+  </main>
+
+  <footer class="rodape">
+    <p id="rodape-info"></p>
+    <p id="rodape-texto"></p>
+  </footer>
+
+  <!-- Gaveta que sobe de baixo: "ler mais", selos e edições -->
+  <dialog id="gaveta" aria-labelledby="gaveta-titulo">
+    <div class="gaveta-alca" aria-hidden="true"></div>
+    <button class="gaveta-fechar" id="gaveta-fechar" aria-label="Fechar">×</button>
+    <div id="gaveta-corpo"></div>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

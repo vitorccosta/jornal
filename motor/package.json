@@ -1,0 +1,13 @@
+{
+  "name": "jornal-motor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motor do Jornal: coleta notícias das fontes, tira repetidos, separa por tema e coloca selos. Sem IA.",
+  "type": "module",
+  "scripts": {
+    "coletar": "node coletar.js"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.12.1"
+  }
+}

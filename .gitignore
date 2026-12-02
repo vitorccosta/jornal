@@ -1,0 +1,9 @@
+node_modules/
+ferramentas/
+motor/chaves.json
+__pycache__/
+*.pyc
+# Anotacoes pessoais do projeto: ficam so no PC
+CLAUDE.md
+planejamento.md
+passo-a-passo.md

@@ -1,0 +1,18 @@
+{
+  "_leia": "Palavras que ajudam o Motor a saber o tema de cada notícia (inglês e português, sem acento, minúsculas). 'bonus' = quanto o tema pesa na nota (tecnologia é o foco). 'descartar' = palavras que tiram a notícia do jornal (política pura, esporte, fofoca, crime).",
+  "temas": {
+    "tecnologia": { "nome": "Tecnologia", "bonus": 2,
+      "palavras": ["ai", "artificial intelligence", "chip", "chips", "software", "app", "apps", "smartphone", "iphone", "android", "google", "apple", "microsoft", "openai", "anthropic", "nvidia", "meta", "robot", "robots", "computer", "computing", "quantum", "cyber", "hacker", "hackers", "data", "internet", "5g", "semiconductor", "processor", "gpu", "algorithm", "programming", "developer", "linux", "windows", "browser", "cloud", "tech", "technology", "inteligencia artificial", "ia", "celular", "aplicativo", "computador", "robo", "tecnologia", "programacao", "dados", "processador", "nuvem"] },
+    "inovacao": { "nome": "Inovação", "bonus": 1.5,
+      "palavras": ["startup", "startups", "invention", "invented", "breakthrough", "prototype", "patent", "innovation", "new device", "battery", "batteries", "electric vehicle", "solar", "fusion", "drone", "drones", "3d print", "spacex", "rocket", "inovacao", "invencao", "prototipo", "patente", "bateria", "carro eletrico", "energia solar", "foguete"] },
+    "ciencia": { "nome": "Ciência", "bonus": 1,
+      "palavras": ["science", "scientists", "physics", "chemistry", "biology", "space", "nasa", "planet", "galaxy", "telescope", "climate", "species", "gene", "genes", "dna", "cell", "cells", "brain", "vaccine", "cancer", "ocean", "asteroid", "moon", "mars", "ciencia", "cientistas", "fisica", "quimica", "biologia", "espaco", "planeta", "galaxia", "telescopio", "clima", "especie", "cerebro", "vacina", "oceano", "lua", "marte"] },
+    "estudos": { "nome": "Estudos novos", "bonus": 1,
+      "palavras": ["study", "studies", "research", "researchers", "journal", "published", "findings", "trial", "paper", "preprint", "estudo", "pesquisa", "pesquisadores", "revista cientifica", "publicado", "descoberta", "ensaio clinico"] },
+    "economia": { "nome": "Economia e mundo", "bonus": 0.5,
+      "palavras": ["economy", "economic", "inflation", "interest rate", "rates", "gdp", "market", "markets", "stock", "stocks", "trade", "tariff", "tariffs", "oil", "bank", "central bank", "jobs", "unemployment", "exports", "imports", "investment", "dollar", "currency", "economia", "inflacao", "juros", "pib", "mercado", "bolsa", "comercio", "tarifa", "petroleo", "banco central", "emprego", "desemprego", "exportacao", "importacao", "investimento", "dolar", "real", "selic"] },
+    "curiosidades": { "nome": "Curiosidades", "bonus": 1,
+      "palavras": ["ancient", "fossil", "fossils", "dinosaur", "archaeolog", "mummy", "tomb", "animal", "animals", "whale", "shark", "weird", "strange", "surprising", "mystery", "record", "oldest", "largest", "antigo", "fossil", "dinossauro", "arqueolog", "mumia", "tumba", "animal", "baleia", "tubarao", "curioso", "misterio", "recorde", "mais antigo", "maior do mundo"] }
+  },
+  "descartar": ["football", "soccer", "premier league", "cricket", "tennis", "nba", "olympic", "celebrity", "murder", "killed", "stabbed", "election campaign", "poll shows", "futebol", "campeonato", "brasileirao", "novela", "bbb", "celebridade", "assassinato", "homicidio", "esfaqueado", "pesquisa eleitoral", "candidato", "deputado", "senador", "stf", "horoscopo", "promocao", "cupom", "oferta"]
+}
