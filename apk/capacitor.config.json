@@ -1,0 +1,12 @@
+{
+  "appId": "io.github.vitorccosta.jornal",
+  "appName": "Jornal Mundial",
+  "webDir": "www",
+  "server": {
+    "url": "https://vitorccosta.github.io/jornal/",
+    "errorPath": "erro.html"
+  },
+  "android": {
+    "backgroundColor": "#e9eef3"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "jornal-apk",
+  "private": true,
+  "description": "Casca do app Android: abre o site do Jornal em tela cheia. Montado na nuvem pelo robô apk.yml.",
+  "devDependencies": {
+    "@capacitor/android": "8.3.7",
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "8.3.7",
+    "@capacitor/core": "8.3.7"
+  }
+}

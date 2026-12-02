@@ -40,4 +40,9 @@ function pintar(x, y) {
   return PAPEL;
 }
 for (const lado of [180, 192, 512]) writeFileSync(path.join(SAIDA, `icone-${lado}.png`), png(lado, pintar));
-console.log('Icones salvos em app/icones');
+// versão grande pro APK do Android
+const APK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'apk', 'recursos');
+mkdirSync(APK, { recursive: true });
+for (const nome of ['icon-only.png', 'icon-foreground.png']) writeFileSync(path.join(APK, nome), png(1024, pintar));
+writeFileSync(path.join(APK, 'icon-background.png'), png(1024, () => FUNDO));
+console.log('Icones salvos em app/icones e apk/recursos');

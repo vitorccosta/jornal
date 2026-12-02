@@ -1,0 +1,68 @@
+# Robô que monta o app Android (APK) na nuvem e deixa no link fixo:
+# https://github.com/vitorccosta/jornal/releases/download/apk/jornal.apk
+# O app só abre o site do Jornal em tela cheia, então as notícias e o visual
+# atualizam sozinhos. Só precisa gerar APK de novo se mudar algo do "aparelho" (ícone, nome).
+name: APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apk/**', '.github/workflows/apk.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Montar o projeto Android
+        working-directory: apk
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap add android
+          npx capacitor-assets generate --android --assetPath recursos \
+            --iconBackgroundColor '#8a1c1c' --iconBackgroundColorDark '#8a1c1c' \
+            --splashBackgroundColor '#e9eef3' --splashBackgroundColorDark '#1a1e25'
+          # número da versão sobe a cada geração (o celular só atualiza se for maior)
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]+\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          npx cap sync android
+
+      - name: Compilar
+        working-directory: apk/android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Assinar
+        env:
+          APK_CHAVE: ${{ secrets.APK_CHAVE }}
+          APK_SENHA: ${{ secrets.APK_SENHA }}
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "$APK_CHAVE" | base64 -d > "$RUNNER_TEMP/chave.p12"
+          "$BT/zipalign" -p -f 4 apk/android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/alinhado.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/chave.p12" --ks-type PKCS12 --ks-pass env:APK_SENHA --out jornal.apk "$RUNNER_TEMP/alinhado.apk"
+          "$BT/apksigner" verify jornal.apk
+          rm "$RUNNER_TEMP/chave.p12"
+
+      - name: Publicar no link fixo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "App Android" \
+            --notes "Baixe o jornal.apk abaixo e abra no celular Android para instalar."
+          gh release upload apk jornal.apk --clobber

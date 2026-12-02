@@ -11,16 +11,16 @@ const T = {
     capa: 'Capa', destaques: 'Destaques', verTudo: 'Ver tudo', edicaoAnterior: 'edição anterior',
     atualizado: (h, n) => `Atualizado às ${h} · ${n} notícias`,
     toqueLer: 'Toque para ler mais.', fonte: 'Fonte', oQueE: 'O que é isso?',
-    semResumo: 'A fonte não mandou resumo. Toque em "Ler o original".', selosDesta: 'Selos desta notícia',
+    semResumo: 'A fonte não mandou resumo. Toque em "Ler a matéria completa".', selosDesta: 'Selos desta notícia',
     pais: 'País', paisTexto: 'De onde é o veículo que publicou.', quemPublicou: 'Quem publicou', fontesN: (n) => `${n} fontes`,
-    lerOriginal: 'Ler o original', verCores: 'Ver todas as cores', oQueSaoSelos: 'O que são os selos',
+    lerOriginal: 'Ler a matéria completa', verCores: 'Ver todas as cores', oQueSaoSelos: 'O que são os selos',
     introSelos: 'A bolinha ao lado do nome da fonte mostra que tipo de veículo publicou. Assim você sabe de onde vem antes de ler.',
     cores: 'Cores', selosPequenos: 'Selos pequenos', edicoes: 'Edições anteriores', hoje: 'Hoje', semEdicoes: 'Sem internet para buscar as edições.',
     config: 'Configurações', lingua: 'Língua', fundo: 'Fundo', modo: 'Aparência',
     fundos: { prata: 'Prata', ceu: 'Céu', perola: 'Pérola' }, modos: { auto: 'Automático', light: 'Claro', dark: 'Escuro' },
     modoAuto: 'No automático, fica escuro das 18h às 6h.',
     origem: 'As cores vêm de avaliadores independentes de imprensa (Media Bias/Fact Check, AllSides e Ad Fontes Media). São um aviso, não uma sentença: a fonte não mente por ter uma cor.',
-    traduzido: 'Traduzido', traduzidoTexto: (l) => `A matéria original foi escrita em ${l} e traduzida para o português por programas de tradução gratuitos. Toque em "Ler o original" para ver o texto de origem.`,
+    traduzido: 'Traduzido', traduzidoTexto: (l) => `A matéria original foi escrita em ${l} e traduzida para o português por programas de tradução gratuitos. Toque em "Ler a matéria completa" para ver o texto de origem.`,
     original: (l) => `Em ${l}`, originalTexto: (l) => `A matéria foi escrita em ${l} e ainda não foi traduzida.`,
     revisado: 'Estudo revisado', revisadoTexto: 'O estudo passou pela revisão de outros cientistas antes de ser publicado. É o tipo mais confiável.',
     pre: 'Pré-publicação', preTexto: 'O estudo ainda NÃO foi revisado por outros cientistas. Pode mudar ou estar errado: leia com cautela.',
@@ -49,9 +49,9 @@ const T = {
     capa: 'Top', destaques: 'Highlights', verTudo: 'See all', edicaoAnterior: 'past edition',
     atualizado: (h, n) => `Updated at ${h} · ${n} stories`,
     toqueLer: 'Tap to read more.', fonte: 'Source', oQueE: 'What is this?',
-    semResumo: 'The source sent no summary. Tap "Read the original".', selosDesta: 'Labels on this story',
+    semResumo: 'The source sent no summary. Tap "Read the full story".', selosDesta: 'Labels on this story',
     pais: 'Country', paisTexto: 'Where the outlet is based.', quemPublicou: 'Published by', fontesN: (n) => `${n} sources`,
-    lerOriginal: 'Read the original', verCores: 'See all colors', oQueSaoSelos: 'What the labels mean',
+    lerOriginal: 'Read the full story', verCores: 'See all colors', oQueSaoSelos: 'What the labels mean',
     introSelos: 'The dot next to the source name shows what kind of outlet published it, so you know where it comes from before reading.',
     cores: 'Colors', selosPequenos: 'Small labels', edicoes: 'Past editions', hoje: 'Today', semEdicoes: 'No connection to fetch editions.',
     config: 'Settings', lingua: 'Language', fundo: 'Background', modo: 'Appearance',
@@ -312,10 +312,15 @@ function selosLinha(n) {
 // ---------- gaveta ----------
 const gaveta = $('#gaveta');
 function abrirGaveta(...conteudo) {
-  $('#gaveta-corpo').replaceChildren(...conteudo);
-  if (!gaveta.open) gaveta.showModal();
+  $('#gaveta-corpo').replaceChildren(...conteudo.filter(Boolean));
+  if (!gaveta.open) {
+    gaveta.showModal();
+    history.pushState({ gaveta: 1 }, ''); // botão "voltar" do Android fecha a gaveta em vez de sair do app
+  }
   gaveta.scrollTop = 0;
 }
+gaveta.addEventListener('close', () => { if (history.state?.gaveta) history.back(); });
+window.addEventListener('popstate', () => { if (gaveta.open) gaveta.close(); });
 $('#gaveta-fechar').addEventListener('click', () => gaveta.close());
 gaveta.addEventListener('click', (e) => { if (e.target === gaveta) gaveta.close(); });
 
@@ -329,6 +334,7 @@ function lerMais(n) {
     el('h2', { id: 'gaveta-titulo' }, tx.titulo),
     img ? el('div', { class: 'imagem-grande' }, imagem(img)) : null,
     tx.resumo ? el('p', { class: 'texto' }, tx.resumo) : el('p', { class: 'texto meta' }, L.semResumo),
+    original ? el('a', { class: 'botao-principal', href: original, target: '_blank', rel: 'noopener noreferrer' }, L.lerOriginal + ' ↗') : null,
     el('h4', {}, L.selosDesta),
     el('ul', { class: 'explica grupo' },
       itemExplica(el('span', { class: `ponto t-${t}` }), `${L.fonte} ${tend(t)[0]}`, tend(t)[1]),
@@ -341,7 +347,6 @@ function lerMais(n) {
         el('span', { class: `t-${f.tendencia}`, style: 'width:10px;height:10px;border-radius:50%;background:var(--cor);flex:none' }),
         el('span', {}, el('span', { class: 'f-nome' }, `${bandeira(f.pais)} ${f.nome}`), el('span', { class: 'f-titulo' }, f.titulo))));
     })),
-    original ? el('a', { class: 'botao-principal', href: original, target: '_blank', rel: 'noopener noreferrer' }, L.lerOriginal) : null,
   );
 }
 function itemExplica(icone, titulo, texto) {

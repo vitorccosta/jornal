@@ -20,13 +20,29 @@ const { temas, descartar } = await lerJson(path.join(PASTA, 'temas.json'));
 
 // ---------- utilidades de texto ----------
 const semAcento = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
-const limparHtml = (s = '') => String(s)
-  .replace(/<!\[CDATA\[|\]\]>/g, '')
-  .replace(/<[^>]+>/g, ' ')
-  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&#8217;/g, "'")
-  .replace(/&#8220;|&#8221;/g, '"').replace(/&#8211;|&#8212;/g, '-').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&#\d+;/g, ' ')
-  .replace(/\s+/g, ' ').trim();
+// Alguns sites mandam o resumo como código de página "escondido" (&lt;p&gt;...): primeiro desescondo, depois tiro o código.
+const ENTIDADES = { nbsp: ' ', amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', ndash: '–', mdash: '—', hellip: '…',
+  lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', laquo: '«', raquo: '»', ordm: 'º', ordf: 'ª', deg: '°', euro: '€' };
+const desescapar = (s) => s
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+  .replace(/&([a-z]+);/gi, (m, n) => ENTIDADES[n.toLowerCase()] ?? m);
+function limparHtml(s = '') {
+  let t = String(s).replace(/<!\[CDATA\[|\]\]>/g, '');
+  for (let i = 0; i < 3; i++) { // até 3 camadas de "embrulho"
+    const antes = t;
+    t = desescapar(t.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' '));
+    if (t === antes) break;
+  }
+  return t.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+// corta num fim de frase (ou de palavra), nunca no meio
+function cortar(t, max) {
+  if (t.length <= max) return t;
+  const pedaco = t.slice(0, max);
+  const fim = Math.max(pedaco.lastIndexOf('. '), pedaco.lastIndexOf('! '), pedaco.lastIndexOf('? '));
+  return fim > max * 0.4 ? pedaco.slice(0, fim + 1) : pedaco.replace(/\s+\S*$/, '') + '…';
+}
 const normal = (s) => ' ' + semAcento(s.toLowerCase()).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
 const texto = (v) => (v == null ? '' : typeof v === 'object' ? (v['#text'] ?? '') : String(v));
 
@@ -50,7 +66,7 @@ function lerFeed(xml) {
     titulo: texto(i.title), link: texto(i.link) || texto(i.guid),
     resumo: texto(i.description) || texto(i['content:encoded']),
     data: texto(i.pubDate) || texto(i['dc:date']),
-    imagem: i['media:content']?.['@url'] || lista(i['media:content'])[0]?.['@url'] || i['media:thumbnail']?.['@url'] || i.enclosure?.['@url'] || null,
+    imagem: i['media:content']?.['@url'] || lista(i['media:content'])[0]?.['@url'] || i['media:thumbnail']?.['@url'] || i.enclosure?.['@url'] || texto(i['imagem-destaque']).trim() || null,
   }));
   if (d.feed) return lista(d.feed.entry).map((i) => ({
     titulo: texto(i.title), link: lista(i.link).find((l) => !l['@rel'] || l['@rel'] === 'alternate')?.['@href'] || '',
@@ -121,7 +137,8 @@ await Promise.all(fontes.filter((f) => f.ativa).map(async (f) => {
     for (const i of itens) {
       const titulo = limparHtml(i.titulo);
       // alguns sites repetem o título dentro do resumo: tira
-      const resumo = limparHtml(i.resumo).split(titulo).join(' ').replace(/\s+/g, ' ').trim().slice(0, 800);
+      const resumoTodo = limparHtml(i.resumo).split(titulo).join(' ').replace(/\s+/g, ' ').trim();
+      const resumo = cortar(resumoTodo, 800);
       if (!titulo || !i.link) continue;
       const quando = i.data ? Date.parse(i.data) : NaN;
       if (!Number.isNaN(quando) && quando < limite) continue;
