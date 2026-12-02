@@ -255,3 +255,43 @@ dialog#gaveta::backdrop { background: rgba(10, 16, 28, .35); -webkit-backdrop-fi
 .menu button[aria-current="true"] { font-weight: 700; }
 
 :focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+
+/* ===== Mercado (aba Economia) ===== */
+:root { --sobe: #1e9e58; --desce: #d8443a; }
+:root[data-theme="dark"] { --sobe: #3ccf7f; --desce: #ff6b5e; }
+.sobe { color: var(--sobe); } .desce { color: var(--desce); } .parado { color: var(--texto-3); }
+.mercado-cartao { padding: 16px 16px 14px; margin-top: 8px; display: block; width: 100%; text-align: left; border: 1px solid var(--vidro-borda); }
+.mercado-cartao .topo-m { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.mercado-cartao .topo-m b { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.mercado-cartao .topo-m span { font-size: 14px; color: var(--destaque); font-weight: 600; }
+.mini-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mini-numeros div { min-width: 0; }
+.mini-numeros small { display: block; font-size: 12px; color: var(--texto-3); font-weight: 600; }
+.mini-numeros strong { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-numeros em { font-style: normal; font-size: 13px; font-weight: 600; }
+
+.termometro { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { background: var(--chip); border: 0; border-radius: 14px; padding: 12px 12px 10px; text-align: left; min-width: 0; }
+.tile small { display: block; font-size: 12.5px; color: var(--texto-3); font-weight: 600; }
+.tile strong { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.02em; margin: 2px 0 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile em { font-style: normal; font-size: 13.5px; font-weight: 600; }
+.tile svg { display: block; width: 100%; height: 30px; margin-top: 6px; }
+
+.grafico-caixa { background: var(--chip); border-radius: 16px; padding: 14px 12px 10px; }
+.grafico-caixa .segmentado { background: transparent; padding: 0; }
+.grafico-cabeca { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 4px 6px; gap: 8px; }
+.grafico-cabeca strong { font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+.grafico-cabeca em { font-style: normal; font-size: 14.5px; font-weight: 600; text-align: right; }
+.grafico { display: block; width: 100%; height: 170px; }
+.grafico-faixa { display: flex; justify-content: space-between; font-size: 12px; color: var(--texto-3); margin: 4px 4px 8px; }
+
+.empresas { list-style: none; padding: 0; margin: 0; }
+.empresas li { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 11px 14px; }
+.empresas li + li { border-top: 1px solid var(--linha); }
+.empresas b { display: block; font-weight: 600; }
+.empresas small { color: var(--texto-3); font-size: 12.5px; }
+.empresas .preco { font-variant-numeric: tabular-nums; font-size: 15px; }
+.pilula { min-width: 68px; text-align: center; border-radius: 8px; padding: 4px 6px; font-size: 13.5px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.pilula.sobe { background: var(--sobe); color: #fff; } .pilula.desce { background: var(--desce); color: #fff; } .pilula.parado { background: var(--texto-3); color: #fff; }
+.aviso-mercado { margin-top: 20px; }
+.termometro .tile:last-child:nth-child(odd) { grid-column: span 2; }

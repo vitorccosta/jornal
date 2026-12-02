@@ -155,7 +155,7 @@ async function carregar(dia) {
   try {
     const r = await fetch(url, { cache: 'no-cache' });
     if (!r.ok) throw new Error(r.status);
-    dados = await r.json();
+    [dados] = await Promise.all([r.json(), dia ? null : carregarMercado()]);
     diaAtual = dia || null;
     mostrarAviso(null);
   } catch {
@@ -224,7 +224,7 @@ function secaoInteira(ns, tema) {
   const dele = ns.filter((n) => n.tema === tema);
   const primeira = dele.find((n) => n.imagem) || dele[0];
   return [
-    el('div', { style: 'height:8px' }),
+    tema === 'economia' && !diaAtual && mercado ? cartaoMercado() : el('div', { style: 'height:8px' }),
     cartao(primeira, 'grande', false),
     el('div', { class: 'lista grade', style: 'margin-top:12px' }, dele.filter((n) => n !== primeira).map((n) => cartao(n, 'linha', false))),
   ];
@@ -416,6 +416,186 @@ async function abrirEdicoes() {
       'aria-current': (i === 0 ? !diaAtual : diaAtual === d) ? 'true' : 'false',
       onclick: () => { gaveta.close(); atual = 0; carregar(i === 0 ? null : d); },
     }, (i === 0 ? L.hoje + ' · ' : '') + dataLonga(d))))) : el('p', { class: 'meta' }, L.semEdicoes));
+}
+
+// ---------- mercado (aba Economia) ----------
+const TM = {
+  pt: {
+    titulo: 'Mercado hoje', abrir: 'Ver gráficos', atualizado: (h) => `Atualizado às ${h} · pode ter até 1 h de atraso`,
+    termometro: 'Termômetro do dia', grafico: 'Gráfico', brasil: 'Maiores empresas do Brasil', mundo: 'Gigantes de fora (tecnologia)',
+    indicadores: 'Números do Brasil', dia: 'Dia', mes: 'Mês', ano: 'Ano', noPeriodo: { dia: 'hoje', mes: 'em 1 mês', ano: 'em 12 meses' },
+    aviso: 'Fontes: Yahoo Finance e Banco Central do Brasil. Só informação do que aconteceu: não é recomendação de compra ou venda.',
+    fechado: 'fechamento',
+    explica: {
+      ibov: 'A "nota geral" da bolsa brasileira: média das maiores empresas negociadas no Brasil. Subiu = as ações, no geral, valorizaram hoje.',
+      dolar: 'Quantos reais custa 1 dólar. Dólar alto encarece importados, eletrônicos, viagens e até combustível.',
+      spx: 'A "nota geral" da bolsa americana: as 500 maiores empresas dos EUA. É o principal termômetro da economia mundial.',
+      nasdaq: 'Bolsa americana das empresas de tecnologia (Apple, Nvidia, Google...). Mostra o humor do mercado com a tecnologia.',
+      petroleo: 'Preço do barril de petróleo Brent, em dólares. Mexe no preço da gasolina, do diesel e do frete.',
+      ouro: 'Preço da onça de ouro (31 g), em dólares. Costuma subir quando o mundo fica nervoso: é o "porto seguro".',
+      bitcoin: 'A criptomoeda mais conhecida, em dólares. Sobe e desce muito, mais do que ações.',
+      selic: 'Os juros básicos do Brasil, definidos pelo Banco Central. Juros altos seguram a inflação, mas deixam empréstimos e parcelas mais caros.',
+      ipca: 'A inflação oficial (IPCA): quanto os preços subiram nos últimos 12 meses. A meta do governo é perto de 3%.',
+      desemprego: 'Parte das pessoas que querem trabalhar e não acham emprego (pesquisa do IBGE, média de 3 meses).',
+    },
+    nomes: { selic: 'Selic (juros)', ipca: 'Inflação', desemprego: 'Desemprego', ibov: 'Ibovespa', dolar: 'Dólar', petroleo: 'Petróleo', ouro: 'Ouro' },
+    unidades: { '% ao ano': '% ao ano', '% em 12 meses': '% em 12 meses', '%': '%' },
+    de: (d) => `dado de ${d}`, antes: (v) => `antes: ${v}`,
+  },
+  en: {
+    titulo: 'Markets today', abrir: 'See charts', atualizado: (h) => `Updated at ${h} · may be up to 1 h delayed`,
+    termometro: "Today's snapshot", grafico: 'Chart', brasil: "Brazil's largest companies", mundo: 'Global tech giants',
+    indicadores: 'Brazil in numbers', dia: 'Day', mes: 'Month', ano: 'Year', noPeriodo: { dia: 'today', mes: 'past month', ano: 'past year' },
+    aviso: 'Sources: Yahoo Finance and Central Bank of Brazil. Information only: not a recommendation to buy or sell.',
+    fechado: 'close',
+    explica: {
+      ibov: "Brazil's main stock index: the average of the largest companies traded in Brazil.",
+      dolar: 'How many Brazilian reais one US dollar costs.',
+      spx: "The 500 largest US companies. The world economy's main thermometer.",
+      nasdaq: 'US stock index of technology companies (Apple, Nvidia, Google...).',
+      petroleo: 'Price of a barrel of Brent crude oil, in dollars. Drives fuel and freight prices.',
+      ouro: 'Price of a troy ounce of gold (31 g). Tends to rise when the world gets nervous.',
+      bitcoin: 'The best-known cryptocurrency, in dollars. Very volatile.',
+      selic: "Brazil's base interest rate, set by the Central Bank.",
+      ipca: "Brazil's official inflation (IPCA) over the last 12 months.",
+      desemprego: "Brazil's unemployment rate (IBGE survey, 3-month average).",
+    },
+    nomes: { selic: 'Selic (interest)', ipca: 'Inflation', desemprego: 'Unemployment', ibov: 'Ibovespa', dolar: 'US dollar', petroleo: 'Oil (Brent)', ouro: 'Gold' },
+    unidades: { '% ao ano': '% a year', '% em 12 meses': '% (12 months)', '%': '%' },
+    de: (d) => `as of ${d}`, antes: (v) => `before: ${v}`,
+  },
+};
+let mercado = null;
+const estadoGrafico = { ativo: 'ibov', periodo: 'dia' };
+const M = () => TM[config.lingua];
+
+async function carregarMercado() {
+  try {
+    const r = await fetch('dados/mercado.json', { cache: 'no-cache' });
+    if (r.ok) mercado = await r.json();
+  } catch { /* sem internet: fica com o que tinha */ }
+}
+
+const num = (v, casas) => new Intl.NumberFormat(L.locale, { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(v);
+function valorAtivo(t) {
+  if (t.unidade === 'pts') return num(t.preco, 0);
+  if (t.unidade === 'R$') return 'R$ ' + num(t.preco, 2);
+  return 'US$ ' + num(t.preco, t.preco >= 1000 ? 0 : 2);
+}
+const dinheiro = (v, moeda) => (moeda === 'BRL' ? 'R$ ' : 'US$ ') + num(v, 2);
+const classeVar = (v) => (v > 0.005 ? 'sobe' : v < -0.005 ? 'desce' : 'parado');
+const textoVar = (v) => (v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), 2) + '%');
+const nomeAtivo = (t) => M().nomes[t.id] || t.nome;
+
+// linha em SVG (sem biblioteca)
+function linhaSvg(valores, { largura = 100, altura = 30, area = false, base = null, sobe = null } = {}) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${largura} ${altura}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  const vs = (valores || []).filter((v) => v != null);
+  if (vs.length < 2) return svg;
+  const min = Math.min(...vs, base ?? Infinity), max = Math.max(...vs, base ?? -Infinity);
+  const faixa = max - min || 1, m = 2;
+  const x = (i) => (i / (vs.length - 1)) * largura;
+  const y = (v) => m + (1 - (v - min) / faixa) * (altura - 2 * m);
+  const d = vs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(v).toFixed(2)}`).join('');
+  const cor = (sobe ?? vs.at(-1) >= (base ?? vs[0])) ? 'var(--sobe)' : 'var(--desce)';
+  if (base != null) {
+    const l = document.createElementNS(ns, 'line');
+    Object.entries({ x1: 0, x2: largura, y1: y(base), y2: y(base), stroke: 'var(--texto-3)', 'stroke-width': 1, 'stroke-dasharray': '3 3', 'vector-effect': 'non-scaling-stroke', opacity: '.6' })
+      .forEach(([k, v]) => l.setAttribute(k, v));
+    svg.append(l);
+  }
+  if (area) {
+    const id = 'g' + Math.random().toString(36).slice(2, 8);
+    svg.insertAdjacentHTML('beforeend', `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".28"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs>`);
+    const a = document.createElementNS(ns, 'path');
+    a.setAttribute('d', `${d}L${largura},${altura}L0,${altura}Z`);
+    a.setAttribute('fill', `url(#${id})`);
+    svg.append(a);
+  }
+  const p = document.createElementNS(ns, 'path');
+  Object.entries({ d, fill: 'none', stroke: cor, 'stroke-width': area ? 2.2 : 1.8, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' })
+    .forEach(([k, v]) => p.setAttribute(k, v));
+  svg.append(p);
+  return svg;
+}
+
+// cartão no topo da aba Economia
+function cartaoMercado() {
+  const pegar = (id) => mercado.termometro.find((t) => t.id === id);
+  const tres = ['ibov', 'dolar', 'spx'].map(pegar).filter(Boolean);
+  return el('button', { class: 'cartao mercado-cartao', onclick: abrirMercado, 'aria-label': `${M().titulo}. ${M().abrir}` },
+    el('div', { class: 'topo-m' }, el('b', {}, '📈 ' + M().titulo), el('span', {}, M().abrir + ' ›')),
+    el('div', { class: 'mini-numeros' }, tres.map((t) => el('div', {},
+      el('small', {}, nomeAtivo(t)), el('strong', {}, valorAtivo(t)), el('em', { class: classeVar(t.variacao) }, textoVar(t.variacao))))));
+}
+
+function abrirMercado() {
+  const m = M();
+  const hora = new Date(mercado.geradoEm).toLocaleTimeString(L.locale, { hour: '2-digit', minute: '2-digit' });
+  const caixaGrafico = el('div', { class: 'grafico-caixa' });
+  desenharGrafico(caixaGrafico);
+  abrirGaveta(
+    el('h2', { id: 'gaveta-titulo' }, m.titulo),
+    el('p', { class: 'meta' }, m.atualizado(hora)),
+    el('h4', {}, m.termometro),
+    el('div', { class: 'termometro' }, mercado.termometro.map((t) => el('button', {
+      class: 'tile', onclick: () => explicarAtivo(nomeAtivo(t), m.explica[t.id]),
+    }, el('small', {}, nomeAtivo(t)), el('strong', {}, valorAtivo(t)), el('em', { class: classeVar(t.variacao) }, textoVar(t.variacao)), linhaSvg(t.linha, { sobe: (t.variacao ?? 0) >= 0 })))),
+    el('h4', {}, m.grafico),
+    caixaGrafico,
+    listaEmpresas(m.brasil, mercado.brasil),
+    listaEmpresas(m.mundo, mercado.mundo),
+    el('h4', {}, m.indicadores),
+    el('ul', { class: 'explica grupo' }, mercado.indicadores.map((i) => el('li', { style: 'grid-template-columns:1fr auto' },
+      el('div', {}, el('b', {}, m.nomes[i.id]), el('span', {}, m.explica[i.id]),
+        el('span', { style: 'display:block;font-size:12.5px;color:var(--texto-3);margin-top:3px' },
+          m.de(new Date(i.data + 'T12:00:00').toLocaleDateString(L.locale, i.id === 'selic' ? { day: 'numeric', month: 'short' } : { month: 'long', year: 'numeric' }))
+          + (i.antes != null ? ' · ' + m.antes(num(i.antes, i.id === 'desemprego' ? 1 : 2) + '%') : ''))),
+      el('strong', { style: 'font-size:18px;white-space:nowrap' }, num(i.valor, i.id === 'desemprego' ? 1 : 2) + '%')))),
+    el('p', { class: 'meta aviso-mercado' }, m.aviso),
+  );
+}
+function explicarAtivo(titulo, texto) {
+  abrirGaveta(el('h2', { id: 'gaveta-titulo' }, titulo), el('p', { class: 'texto' }, texto),
+    el('button', { class: 'botao-principal', onclick: abrirMercado }, '‹ ' + M().titulo));
+}
+
+function desenharGrafico(caixa) {
+  const m = M();
+  const { ativo, periodo } = estadoGrafico;
+  const t = mercado.termometro.find((x) => x.id === ativo);
+  const serie = mercado.graficos[ativo]?.[periodo] || [];
+  // no "dia", compara com o fechamento de ontem; no mês/ano, com o primeiro ponto
+  const base = periodo === 'dia' && t ? t.preco / (1 + t.variacao / 100) : serie[0];
+  const ultimo = periodo === 'dia' && t ? t.preco : serie.at(-1);
+  const variacao = base && ultimo != null ? ((ultimo - base) / base) * 100 : null;
+  const trocar = (k, v) => { estadoGrafico[k] = v; desenharGrafico(caixa); };
+  const vs = serie.filter((v) => v != null);
+  caixa.replaceChildren(
+    segmentado([['ibov', 'Ibovespa'], ['spx', 'S&P 500']], ativo, (v) => trocar('ativo', v)),
+    el('div', { class: 'grafico-cabeca' },
+      el('strong', {}, ultimo != null ? num(ultimo, 0) : '–'),
+      el('em', { class: classeVar(variacao) }, `${textoVar(variacao)} ${m.noPeriodo[periodo]}`)),
+    comClasse(linhaSvg(serie, { largura: 320, altura: 170, area: true, base: periodo === 'dia' ? base : null }), 'grafico'),
+    vs.length ? el('div', { class: 'grafico-faixa' }, el('span', {}, '↓ ' + num(Math.min(...vs), 0)), el('span', {}, '↑ ' + num(Math.max(...vs), 0))) : null,
+    segmentado([['dia', m.dia], ['mes', m.mes], ['ano', m.ano]], periodo, (v) => trocar('periodo', v)),
+  );
+}
+
+const comClasse = (e, c) => (e.setAttribute('class', c), e);
+function listaEmpresas(titulo, lista) {
+  if (!lista?.length) return null;
+  const ordenada = [...lista].sort((a, b) => (b.variacao ?? 0) - (a.variacao ?? 0));
+  return el('div', {},
+    el('h4', {}, titulo),
+    el('ul', { class: 'empresas grupo' }, ordenada.map((e) => el('li', {},
+      el('div', {}, el('b', {}, e.nome), el('small', {}, e.simbolo)),
+      el('span', { class: 'preco' }, dinheiro(e.preco, e.moeda)),
+      el('span', { class: `pilula ${classeVar(e.variacao)}` }, textoVar(e.variacao))))));
 }
 
 // ---------- começar ----------

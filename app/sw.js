@@ -1,5 +1,5 @@
 // Guarda o app e a última edição no celular, pra abrir mesmo sem internet.
-const VERSAO = 'jornal-v3';
+const VERSAO = 'jornal-v4';
 const CASCA = ['./', 'index.html', 'estilo.css', 'app.js', 'manifest.json', 'icones/icone-180.png', 'icones/icone-192.png', 'icones/icone-512.png'];
 
 self.addEventListener('install', (e) => {

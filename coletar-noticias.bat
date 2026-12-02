@@ -10,6 +10,8 @@ if not exist node_modules (
   call npm install --no-fund --no-audit >nul
 )
 node coletar.js
+echo Buscando os numeros do mercado...
+node mercado.js
 if errorlevel 1 (
   echo.
   echo Deu erro. Tire um print desta tela e mande pro Claude.

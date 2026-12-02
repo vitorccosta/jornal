@@ -66,6 +66,7 @@ jobs:
         run: |
           npm ci --no-fund --no-audit
           node coletar.js
+          node mercado.js || echo "Mercado falhou: mantido o ultimo"
 
       - name: Guardar a edição no projeto
         if: github.event_name != 'push'
