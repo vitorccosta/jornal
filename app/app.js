@@ -100,7 +100,7 @@ const fraseUm = (t) => {
   if (!t) return '';
   const m = t.match(/^(.{40,}?[.!?])(\s|$)/);
   const f = m ? m[1] : t;
-  return f.length > 200 ? f.slice(0, 197).replace(/\s+\S*$/, '') + '…' : f;
+  return f; // frase inteira, sem cortar com "…"
 };
 
 // ---------- configurações (ficam guardadas no aparelho) ----------

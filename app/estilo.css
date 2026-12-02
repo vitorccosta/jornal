@@ -159,8 +159,8 @@ img { display: block; max-width: 100%; }
 /* demais: texto à esquerda, fotinho à direita (estilo Apple News) */
 .linha { display: flex; align-items: stretch; }
 .linha .corpo { flex: 1; }
-.linha h3 { font-size: 17px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.linha .resumo { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.linha h3 { font-size: 17px; }
+.linha .resumo { font-size: 14px; }
 .linha .foto { flex: none; width: 96px; margin: 14px 14px 14px 0; border-radius: 12px; overflow: hidden; background: var(--chip); align-self: flex-start; aspect-ratio: 1; }
 .linha .foto img { width: 100%; height: 100%; object-fit: cover; }
 
