@@ -23,9 +23,6 @@ jobs:
   montar:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.publicar.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -81,5 +78,12 @@ jobs:
         with:
           path: app
 
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
       - id: publicar
         uses: actions/deploy-pages@v5
