@@ -223,7 +223,7 @@ for (const r of relatorio.sort((a, b) => a.fonte.localeCompare(b.fonte))) {
 }
 console.log(`\n=== ${final.length} noticias (de ${noticias.length} coletadas; ${noticias.length - final.length} repetidas juntadas) ===`);
 for (const [t, q] of Object.entries(porTema)) console.log(`  ${temas[t].nome}: ${q}`);
-console.log(`\n=== TRADUCAO: ${trad.novas} textos novos traduzidos, ${trad.daMemoria} noticias vieram da memoria${trad.aviso ? ' (aviso: ' + trad.aviso + ')' : ''} ===`);
+console.log(`\n=== TRADUCAO: ${trad.total} noticias em portugues pelo Super Tradutor${trad.aviso ? " (aviso: " + trad.aviso + ")" : ""} ===`);
 console.log('\n=== AS 10 MAIS IMPORTANTES ===');
 for (const n of final.slice(0, 10)) console.log(`  [${n.nota}] ${n.pt?.titulo || n.titulo}  (${n.fontes.map((f) => f.nome).join(', ')})`);
 console.log(`\nSalvo em: app\\dados\\hoje.json (edicao de ${dia})\n`);

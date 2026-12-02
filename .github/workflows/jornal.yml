@@ -22,7 +22,7 @@ concurrency:
 jobs:
   montar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
 
@@ -34,28 +34,34 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Preparar o tradutor
-        run: pip install -q ctranslate2 sentencepiece
+      # Super Tradutor (projeto à parte): 4 tradutores gratuitos + revisor IA Gemma
+      - name: Pegar o Super Tradutor
+        if: github.event_name != 'push'
+        uses: actions/checkout@v7
+        with:
+          repository: vitorccosta/tradutor
+          path: tradutor
+          ssh-key: ${{ secrets.TRADUTOR_KEY }}   # chave só de leitura (o Tradutor é privado)
 
-      - name: Guardar o modelo de tradução entre rodadas
+      - name: Guardar os modelos de tradução entre rodadas
+        if: github.event_name != 'push'
         uses: actions/cache@v6
         with:
-          path: ferramentas/modelos/argos-en-pb
-          key: argos-en-pb-1.9
+          path: |
+            tradutor/modelos
+            tradutor/ferramentas/llama
+          key: tradutor-modelos-v1
 
-      - name: Baixar o modelo de tradução (só na primeira vez)
-        run: |
-          if [ ! -d ferramentas/modelos/argos-en-pb/translate-en_pb-1_9 ]; then
-            mkdir -p ferramentas/modelos/argos-en-pb
-            curl -sSfL -o /tmp/en_pb.zip https://argos-net.com/v1/translate-en_pb-1_9.argosmodel
-            unzip -q /tmp/en_pb.zip -d ferramentas/modelos/argos-en-pb
-          fi
+      - name: Preparar o Super Tradutor (baixa só o que faltar)
+        if: github.event_name != 'push'
+        run: bash tradutor/preparar-nuvem.sh
 
       - name: Buscar e traduzir as notícias
         if: github.event_name != 'push'
         working-directory: motor
         env:
           PYTHON: python
+          LIMITE_REVISOR: "30"   # quantos textos a IA revisa por hora (ela é lenta; o resto fica com o consenso e melhora nas próximas horas)
           GUARDIAN_KEY: ${{ secrets.GUARDIAN_KEY }}
         run: |
           npm ci --no-fund --no-audit
