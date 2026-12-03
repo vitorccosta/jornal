@@ -5,13 +5,14 @@ name: Jornal
 
 on:
   schedule:
-    - cron: "7 * * * *"   # todo minuto 7 de cada hora (o GitHub às vezes atrasa alguns minutos)
+    - cron: "7 * * * *"   # reserva; quem garante a hora certa é o Relógio (relogio.yml)
   push:
     branches: [main]
   workflow_dispatch:       # botão "Run workflow" pra rodar na hora
 
 permissions:
   contents: write
+  actions: write   # pra conferir/ligar o Relógio (relogio.yml)
   pages: write
   id-token: write
 
@@ -78,6 +79,15 @@ jobs:
           git commit -q -m "Edição $(TZ=America/Sao_Paulo date +'%d/%m %Hh')"
           git pull -q --rebase -X theirs origin main || true
           git push -q
+
+      - name: Conferir se o Relógio está vivo (se não, liga)
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          vivos=$(gh run list --workflow relogio.yml -L 10 --json status -q '[.[] | select(.status != "completed")] | length' || echo erro)
+          if [ "$vivos" = "0" ]; then gh workflow run relogio.yml --ref main && echo "Relógio religado"; else echo "Relógio ok ($vivos)"; fi
 
       - uses: actions/configure-pages@v6
 

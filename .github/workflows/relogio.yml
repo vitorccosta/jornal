@@ -1,0 +1,43 @@
+# Relógio do Jornal: o "despertador" que não falha.
+# O agendamento do próprio GitHub (cron) é "quando der": às vezes atrasa ou nem toca.
+# Então este relógio fica acordado ~5 horas chamando o robô do Jornal de hora em hora
+# e, antes de ir embora, liga o próximo relógio. Corrente sem fim, sem PC e sem clique.
+# Redes de segurança: (1) o agendamento abaixo religa o relógio se a corrente quebrar;
+# (2) toda rodada do robô do Jornal confere se o relógio está vivo e, se não, liga.
+name: Relogio
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 */2 * * *"   # reserva: a cada 2 horas, se não houver relógio, este vira o relógio
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: relogio
+  cancel-in-progress: false   # um relógio por vez; os extras ficam na fila e substituem uns aos outros
+
+jobs:
+  tic-tac:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Chamar o robô do Jornal de hora em hora (5 vezes)
+        run: |
+          for i in 1 2 3 4 5; do
+            echo "$(TZ=America/Sao_Paulo date +'%d/%m %H:%M') chamando o robô ($i/5)"
+            gh workflow run jornal.yml --ref main || echo "não consegui chamar agora; tento na próxima hora"
+            agora=$(date +%s)
+            proxima=$(( (agora / 3600 + 1) * 3600 + 7 * 60 ))   # próximo minuto 07
+            if [ $((proxima - agora)) -gt 3600 ]; then proxima=$((proxima - 3600)); fi
+            sleep $((proxima - agora))
+          done
+
+      - name: Ligar o próximo relógio
+        if: always()
+        run: gh workflow run relogio.yml --ref main
